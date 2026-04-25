@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modifiez votre profil et votre photo sur IvoireSheet_Fad.">
+    <title>Modifier le profil · IvoireSheet_Fad</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="header">
+    <div class="header-inner">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="Logo IvoireSheet_Fad">
+            <div class="brand-copy">
+                <h1>Modifier le profil</h1>
+                <p>Mettre à jour tes informations personnelles</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('profile') }}" class="btn-profile">👤 Profil</a>
+            <form method="POST" action="{{ url_for('logout') }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-delete">Déconnexion</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="form-container profile-form-wide" style="margin-top: 28px; margin-bottom: 28px;">
+    <img src="{{ photo_url(user['photo']) }}" class="profile-img" alt="Photo actuelle" id="photo-preview" style="margin: 0 auto 16px;">
+    <h2>Mettre à jour mon profil</h2>
+    <p class="form-subtitle">Tu peux modifier tes informations, changer ta photo, mettre à jour ton email et changer ton mot de passe.</p>
+
+    <form method="POST" enctype="multipart/form-data" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field-grid two-columns">
+            <div class="field">
+                <label for="nom">Nom</label>
+                <input id="nom" type="text" name="nom" value="{{ user['nom'] }}" maxlength="80" required>
+            </div>
+
+            <div class="field">
+                <label for="prenom">Prénom</label>
+                <input id="prenom" type="text" name="prenom" value="{{ user['prenom'] }}" maxlength="80" required>
+            </div>
+        </div>
+
+        <div class="field-grid two-columns">
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" value="{{ user['email'] or '' }}" autocomplete="email" required>
+            </div>
+
+            <div class="field">
+                <label for="date_naissance">Date de naissance</label>
+                <input id="date_naissance" type="date" name="date_naissance" value="{{ date_input_value(user['date_naissance']) }}" required>
+            </div>
+        </div>
+
+        <div class="field-grid two-columns">
+            <div class="field">
+                <label for="genre">Genre</label>
+                <select id="genre" name="genre" required>
+                    <option value="Homme" {% if user['genre'] == 'Homme' %}selected{% endif %}>Homme</option>
+                    <option value="Femme" {% if user['genre'] == 'Femme' %}selected{% endif %}>Femme</option>
+                    <option value="Autre" {% if user['genre'] == 'Autre' %}selected{% endif %}>Autre</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="photo">Photo de profil</label>
+                <input id="photo" type="file" name="photo" accept=".png,.jpg,.jpeg">
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="checkbox-row" for="toggle-password">
+                <input id="toggle-password" type="checkbox" onclick="togglePassword()">
+                Modifier le mot de passe
+            </label>
+        </div>
+
+        <div class="field-grid two-columns" id="password-fields" style="display:none;">
+            <div class="field">
+                <label for="new_password">Nouveau mot de passe</label>
+                <input id="new_password" type="password" name="password" minlength="8" placeholder="Minimum 8 caractères, lettre et chiffre">
+            </div>
+            <div class="field">
+                <label for="confirm_password">Confirmer le nouveau mot de passe</label>
+                <input id="confirm_password" type="password" name="confirm_password" minlength="8" placeholder="Retape le mot de passe">
+            </div>
+        </div>
+
+        <div class="helper-box">
+            <strong>Formats acceptés</strong>
+            Image PNG, JPG ou JPEG. Taille maximale : 2 Mo. L'email saisi sera aussi utilisé pour la récupération du mot de passe.
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Enregistrer</button>
+            <a href="{{ url_for('profile') }}" class="btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function togglePassword() {
+    const container = document.getElementById('password-fields');
+    const passwordInput = document.getElementById('new_password');
+    const confirmInput = document.getElementById('confirm_password');
+    const isHidden = container.style.display === 'none';
+    container.style.display = isHidden ? 'grid' : 'none';
+    if (!isHidden) {
+        passwordInput.value = '';
+        confirmInput.value = '';
+    }
+}
+
+document.getElementById('photo')?.addEventListener('change', function (event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const preview = document.getElementById('photo-preview');
+    preview.src = URL.createObjectURL(file);
+});
+</script>
+
+</body>
+</html>

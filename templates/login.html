@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Connectez-vous à IvoireSheet_Fad pour gérer vos données simplement et en toute sécurité.">
+    <title>Connexion · IvoireSheet_Fad</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="auth-container auth-wide">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo-login" alt="Logo IvoireSheet_Fad">
+    <h2>Bon retour 👋</h2>
+    <p class="auth-subtitle">Connecte-toi avec ton nom d'utilisateur ou ton email pour retrouver tes données, tes exports et ton tableau de bord.</p>
+
+    <form method="POST" class="form-grid" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+            <label for="username">Nom d'utilisateur ou email</label>
+            <input id="username" type="text" name="username" placeholder="ex. SamuelFadegnon ou nom@exemple.com" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+            <label for="password">Mot de passe</label>
+            <input id="password" type="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
+        </div>
+
+        <div class="auth-info-strip">
+            <span>🔐 Session protégée</span>
+            <span>📗 Export Excel pro</span>
+            <span>📄 PDF disponible</span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Se connecter</button>
+        </div>
+    </form>
+
+    <div class="auth-links">
+        <a href="{{ url_for('forgot_password') }}">Mot de passe oublié</a>
+        <a href="{{ url_for('register') }}">Créer un compte</a>
+    </div>
+</div>
+
+</body>
+</html>

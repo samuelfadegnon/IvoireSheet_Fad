@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Créez votre compte IvoireSheet_Fad pour gérer vos données de manière simple, moderne et sécurisée.">
+    <title>Inscription · IvoireSheet_Fad</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="auth-container auth-wide">
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo-login" alt="Logo IvoireSheet_Fad">
+    <h2>Créer un compte</h2>
+    <p class="auth-subtitle">Renseigne tes informations pour créer un compte prêt à être utilisé en ligne.</p>
+
+    <form method="POST" class="form-grid" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field-grid two-columns">
+            <div class="field">
+                <label for="nom">Nom</label>
+                <input id="nom" type="text" name="nom" autocomplete="family-name" required>
+            </div>
+
+            <div class="field">
+                <label for="prenom">Prénom</label>
+                <input id="prenom" type="text" name="prenom" autocomplete="given-name" required>
+            </div>
+        </div>
+
+        <div class="field-grid two-columns">
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" autocomplete="email" placeholder="ex. nom@exemple.com" required>
+            </div>
+
+            <div class="field">
+                <label for="date_naissance">Date de naissance</label>
+                <input id="date_naissance" type="date" name="date_naissance" required>
+            </div>
+        </div>
+
+        <div class="field-grid two-columns">
+            <div class="field">
+                <label for="genre">Genre</label>
+                <select id="genre" name="genre" required>
+                    <option value="">Sélectionner</option>
+                    <option value="Homme">Homme</option>
+                    <option value="Femme">Femme</option>
+                    <option value="Autre">Autre</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="username">Nom d'utilisateur</label>
+                <input id="username" type="text" name="username" autocomplete="username" minlength="3" maxlength="30" required>
+            </div>
+        </div>
+
+        <div class="field-grid two-columns">
+            <div class="field">
+                <label for="password">Mot de passe</label>
+                <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
+            </div>
+
+            <div class="field">
+                <label for="confirm_password">Confirmer le mot de passe</label>
+                <input id="confirm_password" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+            </div>
+        </div>
+
+        <div class="helper-box">
+            <strong>Compte prêt pour la mise en ligne</strong>
+            <ul class="helper-list">
+                <li>Email obligatoire pour la récupération de mot de passe</li>
+                <li>Mot de passe avec au moins 8 caractères, une lettre et un chiffre</li>
+                <li>Validation CSRF et session sécurisée déjà actives</li>
+            </ul>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">S'inscrire</button>
+        </div>
+    </form>
+
+    <p class="auth-footer">
+        Déjà inscrit ?
+        <a href="{{ url_for('login') }}" class="btn-back">Se connecter</a>
+    </p>
+</div>
+
+</body>
+</html>

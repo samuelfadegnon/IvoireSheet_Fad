@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mon Profil</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo-container">
+        <img src="{{ url_for('static', filename='logo.png') }}" class="logo">
+        <h1>Profil</h1>
+    </div>
+
+    <div class="header-actions">
+        <a href="/" class="btn-profile">🏠 Accueil</a>
+        <a href="/logout" class="btn-delete">Déconnexion</a>
+    </div>
+</div>
+
+<!-- PROFIL -->
+<div class="profile-container">
+
+    <!-- PHOTO -->
+    <div class="profile-avatar">
+        <img src="{{ url_for('static', filename='uploads/' + (user[5] if user[5] else 'default.png')) }}">
+    </div>
+
+    <!-- INFOS -->
+    <div class="profile-info">
+        <h2>👤 Mon Profil</h2>
+
+        <p><strong>Username :</strong> {{ user[0] }}</p>
+        <p><strong>Nom :</strong> {{ user[1] }}</p>
+        <p><strong>Prénom :</strong> {{ user[2] }}</p>
+        <p><strong>Date de naissance :</strong> {{ user[3] }}</p>
+        <p><strong>Genre :</strong> {{ user[4] }}</p>
+
+        <a href="/edit_profile" class="btn-add">✏️ Modifier profil</a>
+        <a href="/" class="btn-back">⬅ Retour</a>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ajoutez une nouvelle donnée dans IvoireSheet_Fad.">
+    <title>Ajouter une donnée · IvoireSheet_Fad</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="form-container form-wide">
+    <h2>Ajouter une donnée</h2>
+    <p class="form-subtitle">Renseigne les informations ci-dessous pour enrichir ton tableau de bord.</p>
+
+    <form method="POST" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+            <label for="nom">Nom</label>
+            <input id="nom" type="text" name="nom" maxlength="80" placeholder="Ex. Cahier" required>
+        </div>
+
+        <div class="field">
+            <label for="description">Description</label>
+            <input id="description" type="text" name="description" maxlength="255" placeholder="Ex. Cahier 200 pages couverture bleue" required>
+        </div>
+
+        <div class="field">
+            <label for="quantite">Quantité</label>
+            <input id="quantite" type="number" name="quantite" min="0" step="1" required>
+        </div>
+
+        <div class="helper-box">
+            <strong>Astuce</strong>
+            Les lignes avec une quantité inférieure ou égale à {{ low_stock_threshold }} seront signalées comme stock faible.
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Enregistrer</button>
+            <a href="{{ url_for('index') }}" class="btn-secondary">Retour au tableau</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Modifier Profil</title>
+
+    <!-- RESPONSIVE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo-container">
+        <img src="{{ url_for('static', filename='logo.png') }}" class="logo">
+        <h1>Modifier Profil</h1>
+    </div>
+
+    <div class="header-actions">
+        <a href="/profile" class="btn-profile">👤 Profil</a>
+        <a href="/logout" class="btn-delete">Déconnexion</a>
+    </div>
+</div>
+
+<!-- 🔔 MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">
+            {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- FORM -->
+<div class="form-container">
+
+    <!-- PHOTO ACTUELLE -->
+    <img src="{{ url_for('static', filename='uploads/' + (user[7] if user[7] else 'default.png')) }}"
+         class="profile-img">
+
+    <h2>✏️ Modifier mon profil</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <!-- INFOS -->
+        <input type="text" name="nom" value="{{ user[3] }}" placeholder="Nom" required>
+
+        <input type="text" name="prenom" value="{{ user[4] }}" placeholder="Prénom" required>
+
+        <input type="text" name="date_naissance" value="{{ user[5] }}" placeholder="JJ-MM-AAAA" required>
+
+        <select name="genre" required>
+            <option value="{{ user[6] }}">{{ user[6] }}</option>
+            <option value="Homme">Homme</option>
+            <option value="Femme">Femme</option>
+        </select>
+
+        <!-- PHOTO -->
+        <label style="margin-top:10px;font-weight:bold;">📸 Changer la photo</label>
+        <input type="file" name="photo">
+
+        <!-- PASSWORD ACTUEL (FAKE) -->
+        <input type="password"
+               value="••••••••"
+               disabled>
+
+        <!-- ACTIVER PASSWORD -->
+        <label style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" onclick="togglePassword()">
+            🔐 Modifier le mot de passe
+        </label>
+
+        <!-- NOUVEAU PASSWORD -->
+        <input type="password"
+               name="password"
+               id="new_password"
+               placeholder="Nouveau mot de passe"
+               style="display:none;">
+
+        <button type="submit">💾 Enregistrer</button>
+
+    </form>
+
+    <a href="/profile" class="btn-back">⬅ Retour</a>
+
+</div>
+
+<!-- SCRIPT -->
+<script>
+function togglePassword() {
+    let input = document.getElementById("new_password");
+
+    if (input.style.display === "none") {
+        input.style.display = "block";
+    } else {
+        input.style.display = "none";
+        input.value = "";
+    }
+}
+</script>
+
+</body>
+</html>

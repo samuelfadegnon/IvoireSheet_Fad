@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modifiez une donnée dans IvoireSheet_Fad.">
+    <title>Modifier une donnée · IvoireSheet_Fad</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="form-container form-wide">
+    <h2>Modifier la donnée</h2>
+    <p class="form-subtitle">Mets à jour les informations puis enregistre les changements.</p>
+
+    <form method="POST" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+            <label for="nom">Nom</label>
+            <input id="nom" type="text" name="nom" value="{{ row['name'] }}" maxlength="80" required>
+        </div>
+
+        <div class="field">
+            <label for="description">Description</label>
+            <input id="description" type="text" name="description" value="{{ row['description'] }}" maxlength="255" required>
+        </div>
+
+        <div class="field">
+            <label for="quantite">Quantité</label>
+            <input id="quantite" type="number" name="quantite" value="{{ row['quantity'] }}" min="0" step="1" required>
+        </div>
+
+        <div class="helper-box {% if row['quantity'] <= low_stock_threshold %}helper-warning{% endif %}">
+            <strong>État actuel</strong>
+            {% if row['quantity'] <= low_stock_threshold %}
+                Cette ligne est actuellement marquée en stock faible.
+            {% else %}
+                Cette ligne est actuellement en quantité confortable.
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Enregistrer</button>
+            <a href="{{ url_for('index') }}" class="btn-secondary">Retour au tableau</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

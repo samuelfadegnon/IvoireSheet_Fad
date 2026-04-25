@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+venv/
+instance/
+data.db
+dev_mailbox.log
+.pytest_cache/
+static/uploads/*
+!static/uploads/default.png

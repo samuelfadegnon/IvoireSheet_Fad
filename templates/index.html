@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tableau de bord IvoireSheet_Fad pour gérer, rechercher, filtrer et exporter vos données facilement.">
+    <title>Tableau de bord · IvoireSheet_Fad</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="header">
+    <div class="header-inner">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="Logo IvoireSheet_Fad">
+            <div class="brand-copy">
+                <h1>IvoireSheet_Fad</h1>
+                <p>Gestion simple, exports propres et suivi de stock plus opérationnel</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('profile') }}" class="btn-profile">👤 Profil</a>
+            <form method="POST" action="{{ url_for('logout') }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-delete">Déconnexion</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<section class="hero page-shell">
+    <div class="hero-card hero-grid">
+        <div>
+            <span class="eyebrow">Tableau de bord personnel</span>
+            <h2>Bonjour {{ display_name }} 👋</h2>
+            <p>Retrouve tes enregistrements, applique des filtres rapides, surveille les ruptures et exporte maintenant en CSV, Excel et PDF avec une présentation beaucoup plus propre.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('add') }}" class="btn-add">+ Ajouter une donnée</a>
+                <a href="{{ url_for('export_csv') }}" class="btn-secondary">⬇️ CSV</a>
+                <a href="{{ url_for('export_excel') }}" class="btn-secondary">📗 Excel</a>
+                <a href="{{ url_for('export_pdf') }}" class="btn-secondary">📄 PDF</a>
+            </div>
+        </div>
+        <div class="hero-user-card">
+            <img src="{{ photo_url(photo) }}" alt="Photo de profil de {{ display_name }}" class="hero-avatar">
+            <div>
+                <strong>{{ user }}</strong>
+                <p>Compte actif, session sécurisée et exports prêts pour partage.</p>
+                <a href="{{ url_for('profile') }}" class="hero-link">Voir mon profil</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="page-shell operational-strip">
+    <div class="operational-card">
+        <strong>Dernier mouvement</strong>
+        <span>{{ latest_item_label }}</span>
+    </div>
+    <div class="operational-card">
+        <strong>À surveiller</strong>
+        <span>{{ low_stock_count }} ligne(s) à stock faible · {{ out_of_stock_count }} rupture(s)</span>
+    </div>
+    <div class="operational-card">
+        <strong>Qualité des exports</strong>
+        <span>CSV optimisé Excel, classeur XLSX mis en forme et rapport PDF prêt à imprimer</span>
+    </div>
+</section>
+
+<section class="dashboard">
+    <div class="card stat-card stat-primary">
+        <h3>Total des lignes</h3>
+        <p>{{ total_items }}</p>
+        <span>Enregistrements disponibles</span>
+    </div>
+
+    <div class="card stat-card">
+        <h3>Quantité totale</h3>
+        <p>{{ total_quantity }}</p>
+        <span>Unités cumulées</span>
+    </div>
+
+    <div class="card stat-card {% if low_stock_count %}stat-warning{% endif %}">
+        <h3>Stock faible</h3>
+        <p>{{ low_stock_count }}</p>
+        <span>Quantité ≤ {{ low_stock_threshold }}</span>
+    </div>
+
+    <div class="card stat-card {% if out_of_stock_count %}stat-danger{% endif %}">
+        <h3>Ruptures</h3>
+        <p>{{ out_of_stock_count }}</p>
+        <span>Lignes à zéro unité</span>
+    </div>
+
+    <div class="card stat-card">
+        <h3>Quantité moyenne</h3>
+        <p>{{ average_quantity }}</p>
+        <span>Moyenne par ligne</span>
+    </div>
+
+    <div class="card stat-card {% if stock_health >= 80 %}stat-success{% endif %}">
+        <h3>Santé du stock</h3>
+        <p>{{ stock_health }}%</p>
+        <span>Part des lignes non critiques</span>
+    </div>
+</section>
+
+<section class="page-shell filter-panel">
+    <div class="filter-grid">
+        <div>
+            <label class="sr-only" for="search">Recherche</label>
+            <input type="text" id="search" class="search-input" placeholder="Rechercher un nom, une description ou un identifiant...">
+        </div>
+        <div>
+            <label class="sr-only" for="statusFilter">Statut</label>
+            <select id="statusFilter" class="search-input">
+                <option value="all">Tous les statuts</option>
+                <option value="warning">Stock faible</option>
+                <option value="ok">Disponible</option>
+                <option value="zero">Rupture</option>
+            </select>
+        </div>
+        <div>
+            <label class="sr-only" for="minQty">Quantité minimum</label>
+            <input type="number" id="minQty" class="search-input" min="0" step="1" placeholder="Qté min">
+        </div>
+        <div>
+            <label class="sr-only" for="maxQty">Quantité maximum</label>
+            <input type="number" id="maxQty" class="search-input" min="0" step="1" placeholder="Qté max">
+        </div>
+    </div>
+    <div class="toolbar-actions toolbar-wrap">
+        <button type="button" onclick="searchTable()">Filtrer</button>
+        <button type="button" class="btn-secondary" onclick="setLowStockFilter()">Voir stock faible</button>
+        <button type="button" class="btn-secondary" onclick="resetSearch()">Réinitialiser</button>
+    </div>
+</section>
+<p class="page-shell search-summary" id="searchSummary">{{ data|length }} résultat(s) affiché(s) · {{ total_quantity }} unité(s)</p>
+
+<section class="container panel">
+    <div class="title-bar">
+        <div>
+            <h2>Mes données</h2>
+            <p class="table-note">Clique sur un en-tête pour trier le tableau. Les lignes critiques sont colorées et les filtres mettent aussi à jour le total visible.</p>
+        </div>
+        <div class="panel-actions">
+            <span class="soft-pill">🔒 Session sécurisée</span>
+            <a href="{{ url_for('export_excel') }}" class="btn-secondary">📗 Export Excel pro</a>
+            <a href="{{ url_for('add') }}" class="btn-add">+ Nouvelle ligne</a>
+        </div>
+    </div>
+
+    {% if data %}
+    <div class="table-wrapper">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th><button type="button" class="table-sort" onclick="sortTable(0, 'number')">ID ↕</button></th>
+                    <th><button type="button" class="table-sort" onclick="sortTable(1, 'text')">Nom ↕</button></th>
+                    <th><button type="button" class="table-sort" onclick="sortTable(2, 'text')">Description ↕</button></th>
+                    <th><button type="button" class="table-sort" onclick="sortTable(3, 'number')">Quantité ↕</button></th>
+                    <th><button type="button" class="table-sort" onclick="sortTable(4, 'text')">Ajouté le ↕</button></th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                {% set is_zero = row['quantity'] == 0 %}
+                {% set is_low = row['quantity'] <= low_stock_threshold %}
+                <tr class="{% if is_zero %}row-out-stock{% elif is_low %}row-low-stock{% endif %}" data-qty="{{ row['quantity'] }}" data-status="{% if is_zero %}zero{% elif is_low %}warning{% else %}ok{% endif %}">
+                    <td>{{ row['id'] }}</td>
+                    <td>{{ row['name'] }}</td>
+                    <td>{{ row['description'] }}</td>
+                    <td>{{ row['quantity'] }}</td>
+                    <td data-sort-value="{{ row['created_at'] }}">{{ format_datetime_label(row['created_at']) }}</td>
+                    <td>
+                        {% if is_zero %}
+                            <span class="status-badge status-danger">Rupture</span>
+                        {% elif is_low %}
+                            <span class="status-badge status-warning">Stock faible</span>
+                        {% else %}
+                            <span class="status-badge status-ok">Disponible</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions-cell">
+                        <a href="{{ url_for('edit', item_id=row['id']) }}" class="btn-edit">Modifier</a>
+                        <form method="POST" action="{{ url_for('delete', item_id=row['id']) }}" class="inline-form" onsubmit="return confirm('Confirmer la suppression ?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-delete">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="emptySearchRow" class="search-empty-row" hidden>
+                    <td colspan="7">
+                        <div class="empty-state compact-empty-state">
+                            <strong>Aucun résultat pour ce filtre.</strong>
+                            Essaie un autre mot-clé ou réinitialise les critères.
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3"><strong>Total visible</strong></td>
+                    <td id="visibleQtyTotal">{{ total_quantity }}</td>
+                    <td colspan="3" id="visibleRowsTotal">{{ data|length }} ligne(s)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <strong>Aucune donnée enregistrée pour le moment.</strong>
+        Commence par créer ta première ligne pour alimenter ton tableau de bord.
+    </div>
+    {% endif %}
+</section>
+
+<script>
+let sortDirections = {};
+
+function getVisibleRows() {
+    return Array.from(document.querySelectorAll('#dataTable tbody tr'))
+        .filter((row) => row.id !== 'emptySearchRow');
+}
+
+function updateSearchSummary() {
+    const rows = getVisibleRows();
+    const visibleRows = rows.filter((row) => row.style.display !== 'none');
+    const totalVisibleQuantity = visibleRows.reduce((sum, row) => sum + Number(row.dataset.qty || 0), 0);
+    const summary = document.getElementById('searchSummary');
+    const visibleQtyTotal = document.getElementById('visibleQtyTotal');
+    const visibleRowsTotal = document.getElementById('visibleRowsTotal');
+
+    if (summary) {
+        summary.textContent = `${visibleRows.length} résultat(s) affiché(s) · ${totalVisibleQuantity} unité(s)`;
+    }
+    if (visibleQtyTotal) {
+        visibleQtyTotal.textContent = totalVisibleQuantity;
+    }
+    if (visibleRowsTotal) {
+        visibleRowsTotal.textContent = `${visibleRows.length} ligne(s)`;
+    }
+
+    const emptySearchRow = document.getElementById('emptySearchRow');
+    if (emptySearchRow) {
+        emptySearchRow.hidden = visibleRows.length !== 0;
+    }
+}
+
+function searchTable() {
+    const table = document.getElementById('dataTable');
+    if (!table) return;
+
+    const input = document.getElementById('search').value.toLowerCase().trim();
+    const status = document.getElementById('statusFilter').value;
+    const minQtyValue = document.getElementById('minQty').value;
+    const maxQtyValue = document.getElementById('maxQty').value;
+    const minQty = minQtyValue === '' ? null : Number(minQtyValue);
+    const maxQty = maxQtyValue === '' ? null : Number(maxQtyValue);
+    const rows = getVisibleRows();
+
+    rows.forEach((row) => {
+        const text = row.innerText.toLowerCase();
+        const qty = Number(row.dataset.qty || 0);
+        const rowStatus = row.dataset.status || 'ok';
+
+        const matchesText = text.includes(input);
+        const matchesStatus = status === 'all' ? true : rowStatus === status;
+        const matchesMin = minQty === null ? true : qty >= minQty;
+        const matchesMax = maxQty === null ? true : qty <= maxQty;
+
+        row.style.display = matchesText && matchesStatus && matchesMin && matchesMax ? '' : 'none';
+    });
+
+    updateSearchSummary();
+}
+
+function resetSearch() {
+    const searchInput = document.getElementById('search');
+    const statusFilter = document.getElementById('statusFilter');
+    const minQty = document.getElementById('minQty');
+    const maxQty = document.getElementById('maxQty');
+
+    if (searchInput) searchInput.value = '';
+    if (statusFilter) statusFilter.value = 'all';
+    if (minQty) minQty.value = '';
+    if (maxQty) maxQty.value = '';
+
+    searchTable();
+    searchInput?.focus();
+}
+
+function setLowStockFilter() {
+    const statusFilter = document.getElementById('statusFilter');
+    if (statusFilter) {
+        statusFilter.value = 'warning';
+    }
+    searchTable();
+}
+
+function sortTable(columnIndex, type) {
+    const table = document.getElementById('dataTable');
+    if (!table) return;
+
+    const tbody = table.querySelector('tbody');
+    const rows = getVisibleRows();
+    const direction = sortDirections[columnIndex] === 'asc' ? 'desc' : 'asc';
+    sortDirections[columnIndex] = direction;
+
+    rows.sort((rowA, rowB) => {
+        const cellA = rowA.children[columnIndex];
+        const cellB = rowB.children[columnIndex];
+        const rawA = (cellA.dataset.sortValue || cellA.innerText).trim();
+        const rawB = (cellB.dataset.sortValue || cellB.innerText).trim();
+
+        const valueA = type === 'number' ? Number(rawA) : rawA.toLowerCase();
+        const valueB = type === 'number' ? Number(rawB) : rawB.toLowerCase();
+
+        if (valueA < valueB) return direction === 'asc' ? -1 : 1;
+        if (valueA > valueB) return direction === 'asc' ? 1 : -1;
+        return 0;
+    });
+
+    rows.forEach((row) => tbody.appendChild(row));
+    const emptyRow = document.getElementById('emptySearchRow');
+    if (emptyRow) tbody.appendChild(emptyRow);
+    updateSearchSummary();
+}
+
+['search', 'statusFilter', 'minQty', 'maxQty'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', searchTable);
+    document.getElementById(id)?.addEventListener('change', searchTable);
+});
+
+updateSearchSummary();
+</script>
+
+</body>
+</html>

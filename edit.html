@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier - IvoireSheet_Fad</title>
+
+    <!-- RESPONSIVE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- 🔔 MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">
+            {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- FORMULAIRE -->
+<div class="form-container">
+
+    <h2>✏️ Modifier la donnée</h2>
+
+    <form method="POST">
+
+        <!-- NOM -->
+        <input type="text" name="nom" value="{{ row[1] }}" required>
+
+        <!-- DESCRIPTION -->
+        <input type="text" name="description" value="{{ row[2] }}" required>
+
+        <!-- QUANTITE -->
+        <input type="number" name="quantite" value="{{ row[3] }}" min="0" required>
+
+        <button type="submit">💾 Enregistrer</button>
+
+    </form>
+
+    <a href="{{ url_for('index') }}" class="btn-back">⬅ Retour</a>
+
+</div>
+
+</body>
+</html>

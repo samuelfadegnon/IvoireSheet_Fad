@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- FLASH -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="auth-container">
+
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo-login">
+
+    <h2>📝 Inscription</h2>
+
+    <form method="POST">
+
+        <input type="text" name="nom" placeholder="Nom" required>
+        <input type="text" name="prenom" placeholder="Prénom" required>
+
+        <input type="text" name="date_naissance" placeholder="JJ-MM-AAAA" required>
+
+        <select name="genre" required>
+            <option value="">-- Genre --</option>
+            <option value="Homme">Homme</option>
+            <option value="Femme">Femme</option>
+        </select>
+
+        <input type="text" name="username" placeholder="Nom d'utilisateur" required>
+        <input type="password" name="password" placeholder="Mot de passe" required>
+
+        <button type="submit">S'inscrire</button>
+
+    </form>
+
+    <p>
+        Déjà inscrit ?
+        <a href="{{ url_for('login') }}">Se connecter</a>
+    </p>
+
+</div>
+
+</body>
+</html>

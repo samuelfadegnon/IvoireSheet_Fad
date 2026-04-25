@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter - IvoireSheet_Fad</title>
+
+    <!-- RESPONSIVE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- 🔔 MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">
+            {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- FORMULAIRE -->
+<div class="form-container">
+
+    <h2>➕ Ajouter une donnée</h2>
+
+    <form method="POST">
+
+        <input type="text" name="nom" placeholder="Nom" required>
+
+        <input type="text" name="description" placeholder="Description" required>
+
+        <input type="number" name="quantite" placeholder="Quantité" required>
+
+        <button type="submit">Enregistrer</button>
+
+    </form>
+
+    <a href="{{ url_for('index') }}" class="btn-back">⬅ Retour</a>
+
+</div>
+
+</body>
+</html>

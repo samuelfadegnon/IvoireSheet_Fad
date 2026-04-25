@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consultez et gérez votre profil utilisateur IvoireSheet_Fad.">
+    <title>Mon profil · IvoireSheet_Fad</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="header">
+    <div class="header-inner">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="Logo IvoireSheet_Fad">
+            <div class="brand-copy">
+                <h1>Mon profil</h1>
+                <p>Gère tes informations personnelles et tes exports</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('index') }}" class="btn-profile">🏠 Accueil</a>
+            <form method="POST" action="{{ url_for('logout') }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-delete">Déconnexion</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="profile-container profile-wide" style="margin-top: 28px; margin-bottom: 28px;">
+    <div class="profile-avatar">
+        <img src="{{ photo_url(user['photo']) }}" alt="Photo de profil">
+    </div>
+
+    <h2>{{ user['prenom'] }} {{ user['nom'] }}</h2>
+    <p class="profile-subtitle">Voici les informations actuellement enregistrées sur ton compte.</p>
+
+    <div class="profile-metrics profile-metrics-extended">
+        <div class="profile-metric-card">
+            <strong>{{ item_count }}</strong>
+            <span>Données enregistrées</span>
+        </div>
+        <div class="profile-metric-card">
+            <strong>{{ quantity_total }}</strong>
+            <span>Quantité totale</span>
+        </div>
+        <div class="profile-metric-card">
+            <strong>{{ low_stock_count }}</strong>
+            <span>Stock faible</span>
+        </div>
+        <div class="profile-metric-card">
+            <strong>{{ out_of_stock_count }}</strong>
+            <span>Ruptures</span>
+        </div>
+    </div>
+
+    <div class="profile-info two-columns-grid">
+        <div class="profile-info-card">
+            <strong>Nom d'utilisateur</strong>
+            {{ user['username'] }}
+        </div>
+        <div class="profile-info-card">
+            <strong>Email</strong>
+            {{ user['email'] or 'Non renseigné' }}
+        </div>
+        <div class="profile-info-card">
+            <strong>Nom</strong>
+            {{ user['nom'] }}
+        </div>
+        <div class="profile-info-card">
+            <strong>Prénom</strong>
+            {{ user['prenom'] }}
+        </div>
+        <div class="profile-info-card">
+            <strong>Date de naissance</strong>
+            {{ user['date_naissance'] }}
+        </div>
+        <div class="profile-info-card">
+            <strong>Genre</strong>
+            {{ user['genre'] }}
+        </div>
+        <div class="profile-info-card">
+            <strong>Compte créé le</strong>
+            {{ format_datetime_label(user['created_at']) }}
+        </div>
+        <div class="profile-info-card">
+            <strong>Dernière connexion</strong>
+            {{ format_datetime_label(user['last_login']) }}
+        </div>
+    </div>
+
+    <div class="helper-box" style="margin-top: 18px;">
+        <strong>Espace prêt pour la production</strong>
+        Ton profil inclut désormais un email unique, une récupération de mot de passe par code, des sessions sécurisées et des exports prêts à partager.
+    </div>
+
+    <div class="form-actions" style="margin-top: 18px;">
+        <a href="{{ url_for('edit_profile') }}" class="btn-add">Modifier le profil</a>
+        <a href="{{ url_for('export_excel') }}" class="btn-secondary">📗 Export Excel</a>
+        <a href="{{ url_for('export_pdf') }}" class="btn-secondary">📄 Export PDF</a>
+        <a href="{{ url_for('index') }}" class="btn-secondary">Retour au tableau</a>
+    </div>
+</div>
+
+</body>
+</html>

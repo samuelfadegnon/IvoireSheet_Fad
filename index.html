@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>IvoireSheet_Fad</title>
+
+    <!-- RESPONSIVE (TRÈS IMPORTANT) -->
+<!-- On force une largeur fixe de 1100px pour empêcher le mode mobile -->
+<meta name="viewport" content="width=950">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="index-page">
+
+<!-- 🔔 MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">
+            {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo-container">
+        <img src="{{ url_for('static', filename='logo.png') }}" class="logo">
+        <h1>IvoireSheet_Fad</h1>
+    </div>
+
+    <div class="header-actions">
+        <a href="{{ url_for('profile') }}" class="btn-profile">👤 Profil</a>
+        <a href="{{ url_for('logout') }}" class="btn-delete">Déconnexion</a>
+    </div>
+</div>
+
+<!-- 🔍 TOP BAR -->
+<div class="top-bar">
+    <input type="text" id="search" placeholder="🔍 Rechercher...">
+    <button onclick="searchTable()">Rechercher</button>
+</div>
+
+<!-- 📊 DASHBOARD -->
+<div class="dashboard">
+    <div class="card">
+        <h3>📊 Total lignes</h3>
+        <p>{{ total_items }}</p>
+    </div>
+
+    <div class="card">
+        <h3>📦 Quantité totale</h3>
+        <p>{{ total_quantity }}</p>
+    </div>
+</div>
+
+<!-- 📋 TABLE -->
+<div class="container">
+
+    <div class="title-bar">
+        <h2>📋 Mes données</h2>
+        <a href="{{ url_for('add') }}" class="btn-add">+ Ajouter</a>
+    </div>
+
+    <table id="dataTable">
+        <thead>
+            <tr>
+                <th onclick="sortTable(0)">ID ↕</th>
+                <th onclick="sortTable(1)">Nom ↕</th>
+                <th onclick="sortTable(2)">Description ↕</th>
+                <th onclick="sortTable(3)">Quantité ↕</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+                <td>{{ row[2] }}</td>
+                <td>{{ row[3] }}</td>
+                <td>
+                    <a href="{{ url_for('edit', id=row[0]) }}" class="btn-edit">Modifier</a>
+
+                    <!-- 🔥 CONFIRMATION DELETE -->
+                    <a href="{{ url_for('delete', id=row[0]) }}"
+                       class="btn-delete"
+                       onclick="return confirm('Confirmer la suppression ?');">
+                       Supprimer
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function searchTable() {
+    let input = document.getElementById("search").value.toLowerCase();
+    let rows = document.querySelectorAll("table tbody tr");
+
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+
+        if (text.includes(input)) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+
+// recherche en direct
+document.getElementById("search").addEventListener("keyup", searchTable);
+</script>
+</body>
+</html>
